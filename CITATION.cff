@@ -8,7 +8,7 @@ authors:
     given-names: "Iranna"
     affiliation: "Department of Interventional Radiology, Jawaharlal Nehru Medical College (JNMC), KAHER, Belagavi, India"
 license: "Apache-2.0"
-repository-code: "https://github.com/irannamh9/openir-prompts"
+repository-code: "https://github.com/irannamh9/open-IR-prompts"
 keywords:
   - Interventional Radiology
   - Clinical Prompt Engineering

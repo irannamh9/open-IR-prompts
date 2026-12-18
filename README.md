@@ -103,6 +103,29 @@ All prompts, ontologies, and evaluation rubrics in `openir-prompts` are designed
 
 ## Citation
 
-Please cite this repository using the metadata in `CITATION.cff`.
+**If you use open-ir-prompts or its clinical ontology in your research, please cite it as below.**
 
-**Author:** Dr. Iranna M H, MBBS, MD, FVIR — Assistant Professor, Department of Interventional Radiology, Jawaharlal Nehru Medical College (JNMC), KAHER, Belagavi, India.
+Title: "Open-IR-Prompts: An Ontology-Grounded, TRIPOD-LLM Compliant Clinical Prompt Library for Interventional Radiology"
+version: 0.1.0
+date-released: 2026-12-18
+authors:
+family-names: "Mallappa Hittalamani"
+given-names: "Iranna"
+Affiliation: "Department of Interventional Radiology, Jawaharlal Nehru Medical College (JNMC), KAHER, Belagavi, India"
+license: "Apache-2.0"
+repository-code: "https://github.com/irannamh9/open-IR-prompts";
+
+keywords:
+  - Interventional Radiology
+  - Clinical Prompt Engineering
+  - Medical Ontology
+  - SNOMED CT
+  - RadLex
+  - HL7 FHIR
+  - TRIPOD-LLM
+  - MedGemma
+
+
+Alternatively, Please cite this repository using the metadata in `CITATION.cff`.
+
+**Author:** Dr. Iranna Mallappa Hittalamani, MBBS, MD, FVIR — Assistant Professor, Department of Interventional Radiology, Jawaharlal Nehru Medical College (JNMC), KAHER, Belagavi, India.

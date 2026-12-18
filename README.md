@@ -106,4 +106,3 @@ All prompts, ontologies, and evaluation rubrics in `openir-prompts` are designed
 Please cite this repository using the metadata in `CITATION.cff`.
 
 **Author:** Dr. Iranna M H, MBBS, MD, FVIR — Assistant Professor, Department of Interventional Radiology, Jawaharlal Nehru Medical College (JNMC), KAHER, Belagavi, India.
-**Foreword & Clinical Review:** Dr. Deepashree T, MBBS, MD, PDCC, EBIR — Consultant Interventional Radiologist, Rela Institute and Medical Centre, Chennai, India.

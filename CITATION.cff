@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you use openir-prompts or its clinical ontology in your research, please cite it as below."
-title: "OpenIR-Prompts: An Ontology-Grounded, TRIPOD-LLM Compliant Clinical Prompt Library for Interventional Radiology"
+message: "If you use open-ir-prompts or its clinical ontology in your research, please cite it as below."
+title: "Open-IR-Prompts: An Ontology-Grounded, TRIPOD-LLM Compliant Clinical Prompt Library for Interventional Radiology"
 version: 0.1.0
 date-released: 2026-12-18
 authors:
-  - family-names: "M H"
+  - family-names: "Mallappa Hittalamani"
     given-names: "Iranna"
     affiliation: "Department of Interventional Radiology, Jawaharlal Nehru Medical College (JNMC), KAHER, Belagavi, India"
 license: "Apache-2.0"

@@ -1,0 +1,89 @@
+id: "openir:hepatobiliary:dips-planning-cot:v1.0.0"
+schema_version: "1.0.0"
+title: "Budd-Chiari Syndrome: Direct Intrahepatic Portocaval Shunt (DIPS) Trajectory Planning"
+clinical_domain: "Interventional Radiology - Portal Hypertension"
+reasoning_strategy: "ir:ChainOfThought"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/hepatobiliary-dips-cot"
+  conditions:
+    - display: "Budd-Chiari syndrome"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "I82.0"
+        - system: "http://snomed.info/id/"
+          code: "38739001"
+        - system: "http://id.who.int/icd/release/11/mms"
+          code: "DB98.3"
+  anatomy:
+    - display: "Inferior vena cava (IVC)"
+      coding:
+        - system: "http://www.radlex.org/RID/"
+          code: "RID1178"
+    - display: "Main portal vein"
+      coding:
+        - system: "http://www.radlex.org/RID/"
+          code: "RID1196"
+  procedures_evaluated:
+    - "ir:DIPS"
+  clinical_frameworks:
+    - "CIRSE Quality Improvement Guidelines for TIPS/DIPS"
+
+tripod_llm:
+  study_task_category: "procedural_planning"
+  intended_users: ["Interventional Radiologist", "Hepatobiliary IR Fellow"]
+  clinical_setting: "Pre-Procedural CT Review / Cath Lab"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.15
+    top_p: 0.9
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    clinical_reviewers: ["Dr. Deepashree T"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "ct_findings"
+    type: "text"
+    fhir_resource: "DiagnosticReport"
+    required: true
+    description: "Hepatic vein occlusion pattern, retrohepatic IVC patency/stenosis, caudate lobe hypertrophy, portal vein patency and bifurcation anatomy."
+  - name: "ct_slice_image"
+    type: "image"
+    fhir_resource: "ImagingStudy"
+    required: false
+    description: "Optional axial or coronal portal-venous phase CT image."
+
+messages:
+  system: |
+    You are a senior Hepatobiliary Interventional Radiologist planning a Direct Intrahepatic Portocaval Shunt (DIPS) for Budd-Chiari Syndrome. Prioritize extrahepatic portal puncture avoidance, intravascular/transabdominal ultrasound guidance, and covered stent-graft sizing safety.
+  user_template: |
+    Plan the DIPS needle trajectory step-by-step using the CT findings below.
+    CT Report / Measurements: {{ ct_findings }}
+    {% if ct_slice_image %}Reference CT Image: {{ image_slot("ct_slice_image") }}{% endif %}
+
+    Step 1: Define the 3D spatial relationship between the retrohepatic IVC and the portal vein bifurcation.
+    Step 2: Assess caudate lobe hypertrophy and parenchymal bridge thickness available for a safe intrahepatic tract.
+    Step 3: Select the optimal caval entry zone, puncture vector, and guidance modality (ICE vs. transabdominal USG) to avoid extrahepatic capsule transgression.
+    Step 4: Recommend covered stent-graft sizing parameters and post-deployment portosystemic pressure gradient targets.
+    Output structured JSON.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "ivc_portal_relationship"
+    - "caudate_tract_assessment"
+    - "recommended_trajectory_and_guidance"
+    - "stent_graft_considerations"
+    - "safety_warnings"
+
+evaluation_rubric:
+  - metric: "Procedural Safety & Extrahepatic Risk Mitigation"
+    weight: 0.45
+    scale: "1-5"
+  - metric: "Hepatic Vascular Anatomical Precision"
+    weight: 0.35
+    scale: "1-5"
+  - metric: "Stepwise CoT Completeness"
+    weight: 0.20
+    scale: "1-5"

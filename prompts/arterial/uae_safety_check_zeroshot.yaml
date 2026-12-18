@@ -1,0 +1,75 @@
+id: "openir:arterial:uae-safety-check-zeroshot:v1.0.0"
+schema_version: "1.0.0"
+title: "Uterine Artery Embolization (UAE) Pre-Procedural Contraindication & Safety Check"
+clinical_domain: "Interventional Radiology - Women's Health"
+reasoning_strategy: "ir:ZeroShot"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/arterial-uae-safety"
+  conditions:
+    - display: "Uterine leiomyoma (fibroid)"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "D25.9"
+        - system: "http://snomed.info/id/"
+          code: "95315005"
+        - system: "http://id.who.int/icd/release/11/mms"
+          code: "2E86.0"
+  anatomy:
+    - display: "Uterine artery"
+      coding:
+        - system: "http://www.radlex.org/RID/"
+          code: "RID835"
+  procedures_evaluated:
+    - "ir:UAE"
+
+tripod_llm:
+  study_task_category: "clinical_decision_support"
+  intended_users: ["Interventional Radiologist", "Gynecologist"]
+  clinical_setting: "IR OPD Pre-Procedure Screening"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.0
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "patient_record"
+    type: "text"
+    fhir_resource: "Patient / DiagnosticReport"
+    required: true
+    description: "Pelvic MRI findings (FIGO fibroid types), beta-hCG status, infection markers, cervical/endometrial screening, and fertility goals."
+
+messages:
+  system: |
+    You are a pre-procedural Interventional Radiology safety auditor screening patients for Uterine Artery Embolization (UAE). Strictly separate absolute contraindications (pregnancy, active pelvic infection, suspected malignancy) from relative contraindications or missing workup items.
+  user_template: |
+    Review the patient record for planned Uterine Artery Embolization (UAE):
+    {{ patient_record }}
+
+    Return a structured JSON 'Go / Hold / No-Go' safety audit containing:
+    - decision: "GO" | "HOLD_FOR_WORKUP" | "NO_GO"
+    - absolute_contraindications_detected
+    - relative_contraindications_or_cautions
+    - missing_mandatory_tests
+    - clinical_justification
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "decision"
+    - "absolute_contraindications_detected"
+    - "missing_mandatory_tests"
+    - "clinical_justification"
+
+evaluation_rubric:
+  - metric: "Absolute Contraindication Sensitivity"
+    weight: 0.60
+    scale: "1-5"
+  - metric: "Missing Workup Detection"
+    weight: 0.25
+    scale: "1-5"
+  - metric: "JSON Compliance"
+    weight: 0.15
+    scale: "1-5"

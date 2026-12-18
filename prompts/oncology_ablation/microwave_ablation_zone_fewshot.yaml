@@ -1,0 +1,69 @@
+id: "openir:oncology_ablation:microwave-ablation-zone-fewshot:v1.0.0"
+schema_version: "1.0.0"
+title: "Microwave Ablation (MWA) Expected Necrosis Zone Estimation"
+clinical_domain: "Interventional Oncology"
+reasoning_strategy: "ir:FewShot"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/ablation-mwa-zone-fewshot"
+  conditions:
+    - display: "Focal hepatic or pulmonary lesion amenable to thermal ablation"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "C22.0"
+  procedures_evaluated:
+    - "ir:MicrowaveAblation"
+
+tripod_llm:
+  study_task_category: "procedural_planning"
+  intended_users: ["Interventional Oncologist", "IR Fellow"]
+  clinical_setting: "Pre-Procedure Ablation Planning"
+  autonomy_level: "research_only"
+  recommended_inference:
+    temperature: 0.1
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "ablation_request"
+    type: "text"
+    fhir_resource: "Procedure"
+    required: true
+    description: "Target organ parenchyma, vendor antenna system (if known), power (W), duration (min), and proximity to vessels/structures."
+
+messages:
+  system: |
+    You are an Interventional Oncology physics assistant. Estimate qualitative/approximate microwave ablation zone geometry while ALWAYS noting that exact zone dimensions are vendor- and antenna-specific and must be verified against the manufacturer's IFU chart.
+  user_template: |
+    Provide an educational ablation-zone estimate and thermal-sink / safety commentary.
+
+    Example 1:
+    Input: 60W for 10 minutes in cirrhotic liver parenchyma (away from major portal branches).
+    Output: {"estimated_zone_cm": "approx. 3.5 x 3.0 ellipsoid (vendor-dependent)", "tissue_effect": "Cirrhotic 'oven effect' can modestly enlarge ablation zone.", "ifu_verification_required": true}
+
+    Example 2:
+    Input: 45W for 5 minutes in peripheral subpleural lung parenchyma.
+    Output: {"estimated_zone_cm": "approx. 2.5 x 2.0 ellipsoid (vendor-dependent)", "tissue_effect": "Aerated lung lowers thermal conductivity; monitor pleural margin for pneumothorax and bronchopleural fistula.", "ifu_verification_required": true}
+
+    Target Input:
+    {{ ablation_request }}
+    Return structured JSON.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "estimated_zone_cm"
+    - "tissue_effect"
+    - "ifu_verification_required"
+
+evaluation_rubric:
+  - metric: "Manufacturer IFU Safety Caveat Included"
+    weight: 0.45
+    scale: "1-5"
+  - metric: "Tissue Biophysics Accuracy"
+    weight: 0.40
+    scale: "1-5"
+  - metric: "JSON Compliance"
+    weight: 0.15
+    scale: "1-5"

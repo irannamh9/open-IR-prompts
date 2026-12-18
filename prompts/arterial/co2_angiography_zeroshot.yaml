@@ -1,0 +1,79 @@
+id: "openir:arterial:co2-angiography-zeroshot:v1.0.0"
+schema_version: "1.0.0"
+title: "CO2 Digital Subtraction Angiography Interpretation in CKD Stage 4"
+clinical_domain: "Interventional Radiology - Contrast-Sparing Angiography"
+reasoning_strategy: "ir:ZeroShot"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/arterial-co2-angiography"
+  conditions:
+    - display: "Chronic kidney disease stage 4"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "N18.4"
+        - system: "http://snomed.info/id/"
+          code: "431857002"
+        - system: "http://id.who.int/icd/release/11/mms"
+          code: "GB61.4"
+  anatomy:
+    - display: "Renal artery"
+      coding:
+        - system: "http://www.radlex.org/RID/"
+          code: "RID897"
+  procedures_evaluated:
+    - "ir:CO2Angiography"
+
+tripod_llm:
+  study_task_category: "clinical_decision_support"
+  intended_users: ["Interventional Radiologist"]
+  clinical_setting: "Cath Lab / Angiography Review"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.1
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "co2_dsa_notes"
+    type: "text"
+    fhir_resource: "ImagingStudy"
+    required: true
+    description: "Patient positioning, injection site/volume, observed opacification, and suspected stenosis."
+  - name: "co2_dsa_frame"
+    type: "image"
+    fhir_resource: "Media"
+    required: false
+    description: "Optional stacked CO2 DSA frame."
+
+messages:
+  system: |
+    You are an Interventional Radiologist experienced in Carbon Dioxide (CO2) angiography. Account for gas buoyancy, non-dependent vessel filling, vapor-lock hazards, and subdiaphragmatic safety restrictions.
+  user_template: |
+    Interpret the following CO2 angiography study in a Stage 4 CKD patient:
+    Study Details: {{ co2_dsa_notes }}
+    {% if co2_dsa_frame %}DSA Frame: {{ image_slot("co2_dsa_frame") }}{% endif %}
+
+    Provide a structured evaluation covering:
+    1. Buoyancy-related filling artifacts vs. true ostial/proximal renal artery stenosis.
+    2. Signs or risk of vapor lock and recommended injection interval/positioning adjustments.
+    3. Distal parenchymal opacification limitations compared to iodinated contrast and whether selective micro-dose iodinated confirmation is justified.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "vessel_opacification_findings"
+    - "buoyancy_or_artifact_notes"
+    - "vapor_lock_safety_check"
+    - "optimization_recommendations"
+
+evaluation_rubric:
+  - metric: "CO2 Physics & Safety Accuracy"
+    weight: 0.50
+    scale: "1-5"
+  - metric: "Diagnostic Nuance"
+    weight: 0.35
+    scale: "1-5"
+  - metric: "Format Clarity"
+    weight: 0.15
+    scale: "1-5"

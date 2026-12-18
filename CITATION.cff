@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use openir-prompts or its clinical ontology in your research, please cite it as below."
+title: "OpenIR-Prompts: An Ontology-Grounded, TRIPOD-LLM Compliant Clinical Prompt Library for Interventional Radiology"
+version: 0.1.0
+date-released: 2026-12-18
+authors:
+  - family-names: "M H"
+    given-names: "Iranna"
+    affiliation: "Department of Interventional Radiology, Jawaharlal Nehru Medical College (JNMC), KAHER, Belagavi, India"
+license: "Apache-2.0"
+repository-code: "https://github.com/irannamh9/openir-prompts"
+keywords:
+  - Interventional Radiology
+  - Clinical Prompt Engineering
+  - Medical Ontology
+  - SNOMED CT
+  - RadLex
+  - HL7 FHIR
+  - TRIPOD-LLM
+  - MedGemma

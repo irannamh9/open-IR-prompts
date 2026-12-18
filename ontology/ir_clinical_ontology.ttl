@@ -1,0 +1,228 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix sct:    <http://snomed.info/id/> .
+@prefix radlex: <http://www.radlex.org/RID/> .
+@prefix icd10:  <http://hl7.org/fhir/sid/icd-10/> .
+@prefix icd11:  <http://id.who.int/icd/release/11/mms/> .
+@prefix ir:     <https://w3id.org/openir-prompts/ontology#> .
+
+<https://w3id.org/openir-prompts/ontology> a owl:Ontology ;
+    rdfs:label "OpenIR Clinical Prompt and Workflow Ontology"@en ;
+    dct:creator "Dr. Iranna M H" ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:comment "Formal biomedical ontology connecting Interventional Radiology conditions, anatomy, procedures, contraindications, and LLM clinical reasoning strategies."@en .
+
+# ---------------------------------------------------------------------------
+# Core Classes
+# ---------------------------------------------------------------------------
+ir:ClinicalCondition   a owl:Class ; rdfs:label "Clinical Condition"@en .
+ir:AnatomicalStructure a owl:Class ; rdfs:label "Anatomical Structure"@en .
+ir:IRProcedure         a owl:Class ; rdfs:label "Interventional Radiology Procedure"@en .
+ir:ThermalAblation     a owl:Class ; rdfs:subClassOf ir:IRProcedure ; rdfs:label "Thermal Ablation Procedure"@en .
+ir:NonThermalAblation  a owl:Class ; rdfs:subClassOf ir:IRProcedure ; rdfs:label "Non-Thermal Non-Tumescent Ablation"@en .
+ir:Embolization        a owl:Class ; rdfs:subClassOf ir:IRProcedure ; rdfs:label "Transcatheter Embolization"@en ; skos:exactMatch radlex:RID12951 .
+ir:VenousIntervention  a owl:Class ; rdfs:subClassOf ir:IRProcedure ; rdfs:label "Endovascular Venous Intervention"@en .
+ir:PortosystemicShunt  a owl:Class ; rdfs:subClassOf ir:IRProcedure ; rdfs:label "Intrahepatic Portosystemic Shunt"@en .
+ir:DiagnosticAngio     a owl:Class ; rdfs:subClassOf ir:IRProcedure ; rdfs:label "Diagnostic Angiography"@en .
+ir:Contraindication    a owl:Class ; rdfs:label "Clinical Contraindication"@en .
+ir:ClinicalPrompt      a owl:Class ; rdfs:label "Clinical Prompt Specification"@en .
+ir:ReasoningStrategy   a owl:Class ; rdfs:label "LLM Clinical Reasoning Strategy"@en .
+ir:ClinicalFramework   a owl:Class ; rdfs:label "Guideline or Classification Framework"@en .
+
+# ---------------------------------------------------------------------------
+# Object Properties
+# ---------------------------------------------------------------------------
+ir:targetsAnatomy       a owl:ObjectProperty ; rdfs:domain ir:IRProcedure ; rdfs:range ir:AnatomicalStructure .
+ir:treatsCondition      a owl:ObjectProperty ; rdfs:domain ir:IRProcedure ; rdfs:range ir:ClinicalCondition .
+ir:hasContraindication  a owl:ObjectProperty ; rdfs:domain ir:IRProcedure ; rdfs:range ir:Contraindication .
+ir:usesFramework        a owl:ObjectProperty ; rdfs:domain ir:IRProcedure ; rdfs:range ir:ClinicalFramework .
+ir:addressesCondition   a owl:ObjectProperty ; rdfs:domain ir:ClinicalPrompt ; rdfs:range ir:ClinicalCondition .
+ir:evaluatesProcedure   a owl:ObjectProperty ; rdfs:domain ir:ClinicalPrompt ; rdfs:range ir:IRProcedure .
+ir:usesReasoning        a owl:ObjectProperty ; rdfs:domain ir:ClinicalPrompt ; rdfs:range ir:ReasoningStrategy .
+
+# ---------------------------------------------------------------------------
+# Reasoning Strategies
+# ---------------------------------------------------------------------------
+ir:ZeroShot          a ir:ReasoningStrategy ; rdfs:label "Zero-Shot Prompting"@en .
+ir:FewShot           a ir:ReasoningStrategy ; rdfs:label "Few-Shot Prompting"@en .
+ir:ChainOfThought    a ir:ReasoningStrategy ; rdfs:label "Chain of Thought (CoT)"@en .
+ir:TreeOfThoughts    a ir:ReasoningStrategy ; rdfs:label "Tree of Thoughts (ToT)"@en .
+ir:StructuredTemplate a ir:ReasoningStrategy ; rdfs:label "Structured Clinical Template"@en .
+
+# ---------------------------------------------------------------------------
+# Clinical Classification Frameworks
+# ---------------------------------------------------------------------------
+ir:CEAP2020   a ir:ClinicalFramework ; rdfs:label "CEAP Classification (2020 Revision)"@en .
+ir:ISSVA2018  a ir:ClinicalFramework ; rdfs:label "ISSVA 2018 Classification of Vascular Anomalies"@en .
+ir:WHOSafety  a ir:ClinicalFramework ; rdfs:label "WHO Surgical Safety Checklist"@en .
+ir:CIRSETIPS  a ir:ClinicalFramework ; rdfs:label "CIRSE Quality Improvement Guidelines for TIPS/DIPS"@en .
+
+# ---------------------------------------------------------------------------
+# Clinical Conditions (Grounded in SNOMED CT / ICD-10 / ICD-11)
+# ---------------------------------------------------------------------------
+ir:LowerLimbVaricoseVeins a ir:ClinicalCondition ;
+    rdfs:label "Varicose veins of lower extremities"@en ;
+    skos:closeMatch icd10:I83.9 , icd11:BD74.10 , sct:128060009 .
+
+ir:LowerLimbDVT a ir:ClinicalCondition ;
+    rdfs:label "Deep venous thrombosis of lower extremity"@en ;
+    skos:exactMatch sct:404223003 ;
+    skos:closeMatch icd10:I80.2 , icd11:BD71.4 .
+
+ir:BuddChiariSyndrome a ir:ClinicalCondition ;
+    rdfs:label "Budd-Chiari syndrome"@en ;
+    skos:exactMatch icd10:I82.0 , sct:38739001 ;
+    skos:closeMatch icd11:DB98.3 .
+
+ir:UterineLeiomyoma a ir:ClinicalCondition ;
+    rdfs:label "Uterine leiomyoma (fibroid)"@en ;
+    skos:exactMatch icd10:D25.9 , sct:95315005 ;
+    skos:closeMatch icd11:2E86.0 .
+
+ir:PeripheralVascularMalformation a ir:ClinicalCondition ;
+    rdfs:label "Peripheral vascular malformation"@en ;
+    skos:closeMatch icd10:Q27.9 , sct:400210000 , icd11:LA90.Z .
+
+ir:ScrotalVaricocele a ir:ClinicalCondition ;
+    rdfs:label "Scrotal varicocele"@en ;
+    skos:exactMatch icd10:I86.1 , sct:51070004 ;
+    skos:closeMatch icd11:BD74.2 .
+
+ir:BenignThyroidNodule a ir:ClinicalCondition ;
+    rdfs:label "Benign thyroid nodule"@en ;
+    skos:closeMatch icd10:E04.1 , sct:237495005 , icd11:5A01.1 .
+
+ir:ChronicKidneyDiseaseStage4 a ir:ClinicalCondition ;
+    rdfs:label "Chronic kidney disease stage 4"@en ;
+    skos:exactMatch icd10:N18.4 , sct:431857002 ;
+    skos:closeMatch icd11:GB61.4 .
+
+ir:HepaticOrPulmonaryNeoplasm a ir:ClinicalCondition ;
+    rdfs:label "Focal hepatic or pulmonary lesion amenable to thermal ablation"@en ;
+    skos:closeMatch icd10:C22.0 , icd10:C34.9 .
+
+# ---------------------------------------------------------------------------
+# Anatomical Structures
+# ---------------------------------------------------------------------------
+ir:GreatSaphenousVein a ir:AnatomicalStructure ;
+    rdfs:label "Great saphenous vein (GSV)"@en ;
+    skos:closeMatch icd11:XA59H1 , sct:60734001 .
+
+ir:IliofemoralVenousSystem a ir:AnatomicalStructure ;
+    rdfs:label "Iliofemoral venous segment"@en ;
+    skos:closeMatch sct:244411005 .
+
+ir:InferiorVenaCava a ir:AnatomicalStructure ;
+    rdfs:label "Inferior vena cava (IVC)"@en ;
+    skos:exactMatch radlex:RID1178 , sct:64131007 .
+
+ir:PortalVein a ir:AnatomicalStructure ;
+    rdfs:label "Main portal vein"@en ;
+    skos:exactMatch radlex:RID1196 , sct:32764006 .
+
+ir:UterineArtery a ir:AnatomicalStructure ;
+    rdfs:label "Uterine artery"@en ;
+    skos:exactMatch radlex:RID835 , sct:421060004 .
+
+ir:InternalSpermaticVein a ir:AnatomicalStructure ;
+    rdfs:label "Left internal spermatic (testicular) vein"@en ;
+    skos:closeMatch sct:278199004 .
+
+ir:ThyroidGland a ir:AnatomicalStructure ;
+    rdfs:label "Thyroid gland"@en ;
+    skos:exactMatch radlex:RID7578 , sct:69748006 .
+
+ir:RenalArtery a ir:AnatomicalStructure ;
+    rdfs:label "Renal artery"@en ;
+    skos:exactMatch radlex:RID897 , sct:2841007 .
+
+# ---------------------------------------------------------------------------
+# Contraindications
+# ---------------------------------------------------------------------------
+ir:SevereNeedlePhobiaRelative a ir:Contraindication ; rdfs:label "Severe needle phobia (relative contraindication for multi-stick tumescence)"@en .
+ir:SuperficialVeinWithoutTumescence a ir:Contraindication ; rdfs:label "Superficial vein <1cm from skin without adequate hydrodissection"@en .
+ir:CyanoacrylateHypersensitivity a ir:Contraindication ; rdfs:label "Known hypersensitivity to cyanoacrylate adhesives"@en .
+ir:AcuteThrombophlebitis a ir:Contraindication ; rdfs:label "Acute superficial thrombophlebitis or sepsis"@en .
+ir:Pregnancy a ir:Contraindication ; rdfs:label "Viable pregnancy"@en .
+ir:ActivePelvicInfection a ir:Contraindication ; rdfs:label "Active pelvic inflammatory disease or endometritis"@en .
+ir:SuspectedUterineMalignancy a ir:Contraindication ; rdfs:label "Suspected uterine leiomyosarcoma or endometrial malignancy"@en .
+ir:SevereUncorrectedCoagulopathy a ir:Contraindication ; rdfs:label "Severe uncorrectable coagulopathy"@en .
+ir:CerebralOrThoracicAorticCO2Risk a ir:Contraindication ; rdfs:label "Subdiaphragmatic restriction: avoid CO2 above diaphragm due to cerebral neurotoxicity risk"@en .
+ir:ActiveIntracranialHemorrhage a ir:Contraindication ; rdfs:label "Active intracranial hemorrhage (contraindication to thrombolysis)"@en .
+
+# ---------------------------------------------------------------------------
+# Procedures & Semantic Relations
+# ---------------------------------------------------------------------------
+ir:EVLA a ir:ThermalAblation ;
+    rdfs:label "Endovenous Laser Ablation (EVLA)"@en ;
+    ir:targetsAnatomy ir:GreatSaphenousVein ;
+    ir:treatsCondition ir:LowerLimbVaricoseVeins ;
+    ir:usesFramework ir:CEAP2020 ;
+    ir:hasContraindication ir:SevereNeedlePhobiaRelative , ir:SuperficialVeinWithoutTumescence , ir:AcuteThrombophlebitis .
+
+ir:RFA a ir:ThermalAblation ;
+    rdfs:label "Endovenous Radiofrequency Ablation (RFA)"@en ;
+    ir:targetsAnatomy ir:GreatSaphenousVein ;
+    ir:treatsCondition ir:LowerLimbVaricoseVeins ;
+    ir:usesFramework ir:CEAP2020 ;
+    ir:hasContraindication ir:SevereNeedlePhobiaRelative , ir:SuperficialVeinWithoutTumescence .
+
+ir:VenaSeal a ir:NonThermalAblation ;
+    rdfs:label "Cyanoacrylate Adhesive Closure (VenaSeal)"@en ;
+    ir:targetsAnatomy ir:GreatSaphenousVein ;
+    ir:treatsCondition ir:LowerLimbVaricoseVeins ;
+    ir:usesFramework ir:CEAP2020 ;
+    ir:hasContraindication ir:CyanoacrylateHypersensitivity , ir:AcuteThrombophlebitis .
+
+ir:MechanicalThrombectomy a ir:VenousIntervention ;
+    rdfs:label "Endovascular Mechanical Venous Thrombectomy"@en ;
+    ir:targetsAnatomy ir:IliofemoralVenousSystem ;
+    ir:treatsCondition ir:LowerLimbDVT .
+
+ir:CDT a ir:VenousIntervention ;
+    rdfs:label "Catheter-Directed Thrombolysis (CDT)"@en ;
+    ir:targetsAnatomy ir:IliofemoralVenousSystem ;
+    ir:treatsCondition ir:LowerLimbDVT ;
+    ir:hasContraindication ir:ActiveIntracranialHemorrhage , ir:SevereUncorrectedCoagulopathy .
+
+ir:DIPS a ir:PortosystemicShunt ;
+    rdfs:label "Direct Intrahepatic Portocaval Shunt (DIPS)"@en ;
+    ir:targetsAnatomy ir:InferiorVenaCava , ir:PortalVein ;
+    ir:treatsCondition ir:BuddChiariSyndrome ;
+    ir:usesFramework ir:CIRSETIPS ;
+    ir:hasContraindication ir:SevereUncorrectedCoagulopathy .
+
+ir:UAE a ir:Embolization ;
+    rdfs:label "Uterine Artery Embolization (UAE)"@en ;
+    ir:targetsAnatomy ir:UterineArtery ;
+    ir:treatsCondition ir:UterineLeiomyoma ;
+    ir:hasContraindication ir:Pregnancy , ir:ActivePelvicInfection , ir:SuspectedUterineMalignancy .
+
+ir:CO2Angiography a ir:DiagnosticAngio ;
+    rdfs:label "Carbon Dioxide (CO2) Digital Subtraction Angiography"@en ;
+    ir:targetsAnatomy ir:RenalArtery ;
+    ir:treatsCondition ir:ChronicKidneyDiseaseStage4 ;
+    ir:hasContraindication ir:CerebralOrThoracicAorticCO2Risk .
+
+ir:VaricoceleEmbolization a ir:Embolization ;
+    rdfs:label "Gonadal Vein / Varicocele Embolization"@en ;
+    ir:targetsAnatomy ir:InternalSpermaticVein ;
+    ir:treatsCondition ir:ScrotalVaricocele .
+
+ir:ThyroidLaserAblation a ir:ThermalAblation ;
+    rdfs:label "Ultrasound-Guided Percutaneous Thyroid Laser Ablation"@en ;
+    ir:targetsAnatomy ir:ThyroidGland ;
+    ir:treatsCondition ir:BenignThyroidNodule .
+
+ir:MicrowaveAblation a ir:ThermalAblation ;
+    rdfs:label "Percutaneous Microwave Ablation (MWA)"@en ;
+    ir:treatsCondition ir:HepaticOrPulmonaryNeoplasm .
+
+ir:VascularMalformationEmbolization a ir:Embolization ;
+    rdfs:label "Embolization or Sclerotherapy of Vascular Malformation"@en ;
+    ir:treatsCondition ir:PeripheralVascularMalformation ;
+    ir:usesFramework ir:ISSVA2018 .

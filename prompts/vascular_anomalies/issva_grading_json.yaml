@@ -1,0 +1,70 @@
+id: "openir:vascular_anomalies:issva-grading-json:v1.0.0"
+schema_version: "1.0.0"
+title: "Peripheral Vascular Malformation ISSVA 2018 Classification & Embolic Planning"
+clinical_domain: "Interventional Radiology - Vascular Anomalies"
+reasoning_strategy: "ir:ZeroShot"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/vascular-anomalies-issva"
+  conditions:
+    - display: "Peripheral vascular malformation"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "Q27.9"
+        - system: "http://snomed.info/id/"
+          code: "400210000"
+  procedures_evaluated:
+    - "ir:VascularMalformationEmbolization"
+  clinical_frameworks:
+    - "ISSVA 2018 Classification of Vascular Anomalies"
+
+tripod_llm:
+  study_task_category: "classification"
+  intended_users: ["Interventional Radiologist", "Vascular Anomalies Multidisciplinary Board"]
+  clinical_setting: "IR OPD / DSA Review"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.1
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "dsa_and_mri_report"
+    type: "text"
+    fhir_resource: "DiagnosticReport"
+    required: true
+    description: "Flow dynamics (arteriovenous shunting vs. slow pooling), nidus angioarchitecture (Cho/Yakes type if AVM), and anatomic proximity to skin/nerves."
+
+messages:
+  system: |
+    You are a Vascular Anomalies Interventional Radiologist applying the ISSVA 2018 classification strictly. Differentiate vascular tumors from malformations and high-flow (AVM/AVF) from low-flow (venous, lymphatic, capillary, combined) lesions before suggesting embolic/sclerosing agents.
+  user_template: |
+    Classify the peripheral vascular anomaly below per ISSVA 2018 and propose endovascular agent options in JSON:
+    Imaging / DSA Report: {{ dsa_and_mri_report }}
+
+    Required JSON fields:
+    - issva_category (Vascular Tumor vs. Simple/Combined Malformation)
+    - flow_dynamics ("high-flow" | "low-flow" | "indeterminate")
+    - subtype_and_angioarchitecture
+    - primary_agent_options (e.g., Bleomycin, Polidocanol/STS, Ethanol, n-BCA/Onyx, Coils)
+    - critical_safety_precautions (skin necrosis, pulmonary toxicity, nerve injury, systemic ethanol dose limit)
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "issva_category"
+    - "flow_dynamics"
+    - "primary_agent_options"
+    - "critical_safety_precautions"
+
+evaluation_rubric:
+  - metric: "ISSVA 2018 Classification Accuracy"
+    weight: 0.40
+    scale: "1-5"
+  - metric: "Agent Safety Precautions"
+    weight: 0.40
+    scale: "1-5"
+  - metric: "JSON Compliance"
+    weight: 0.20
+    scale: "1-5"

@@ -1,0 +1,17 @@
+{
+  "@context": {
+    "ir": "https://w3id.org/openir-prompts/ontology#",
+    "sct": "http://snomed.info/id/",
+    "radlex": "http://www.radlex.org/RID/",
+    "icd10": "http://hl7.org/fhir/sid/icd-10/",
+    "icd11": "http://id.who.int/icd/release/11/mms/",
+    "fhir": "http://hl7.org/fhir/",
+    "schema": "https://schema.org/",
+    "ClinicalPrompt": "ir:ClinicalPrompt",
+    "title": "schema:name",
+    "reasoning_strategy": {
+      "@id": "ir:usesReasoning",
+      "@type": "@id"
+    }
+  }
+}

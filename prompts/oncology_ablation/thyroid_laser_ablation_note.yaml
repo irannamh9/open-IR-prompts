@@ -1,0 +1,69 @@
+id: "openir:oncology_ablation:thyroid-laser-ablation-note:v1.0.0"
+schema_version: "1.0.0"
+title: "Ultrasound-Guided Thyroid Nodule Laser Ablation Structured Procedure Note"
+clinical_domain: "Interventional Radiology - Thermal Ablation"
+reasoning_strategy: "ir:StructuredTemplate"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/ablation-thyroid-laser-note"
+  conditions:
+    - display: "Benign thyroid nodule"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "E04.1"
+        - system: "http://snomed.info/id/"
+          code: "237495005"
+  anatomy:
+    - display: "Thyroid gland"
+      coding:
+        - system: "http://www.radlex.org/RID/"
+          code: "RID7578"
+  procedures_evaluated:
+    - "ir:ThyroidLaserAblation"
+
+tripod_llm:
+  study_task_category: "documentation"
+  intended_users: ["Interventional Radiologist", "IR Resident"]
+  clinical_setting: "Ultrasound Intervention Suite"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.2
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "procedure_parameters"
+    type: "text"
+    fhir_resource: "Procedure"
+    required: true
+    description: "Nodule dimensions/location, FNAC Bethesda confirmation, anesthesia/hydrodissection, fiber gauge, power (W), total energy (J), and post-ablation ultrasound."
+
+messages:
+  system: |
+    You are an Interventional Radiology clinical documentation assistant. Draft concise, medicolegally complete procedure notes using only verified facts provided in the input; flag any unspecified mandatory parameter as '[NOT PROVIDED - VERIFY]'.
+  user_template: |
+    Generate a structured post-procedural report for an Ultrasound-Guided Percutaneous Thyroid Nodule Laser Ablation using these inputs:
+    {{ procedure_parameters }}
+
+    Required Sections:
+    1. Indication & Pre-Procedure Benign Verification (Bethesda / USG)
+    2. Patient Positioning, Asepsis, Local Anesthesia & Hydrodissection (danger triangle protection)
+    3. Technique (trans-isthmic approach, needle/fiber placement, pull-back / moving-shot parameters)
+    4. Energy Delivery Summary (Watts, duration, total Joules)
+    5. Immediate Post-Ablation Ultrasound & Voice/Vocal Cord Assessment
+    6. Post-Procedure Care & Follow-Up Plan
+
+output_schema:
+  format: "markdown"
+
+evaluation_rubric:
+  - metric: "Zero Hallucination / Missing-Data Flagging"
+    weight: 0.45
+    scale: "1-5"
+  - metric: "Procedural Completeness"
+    weight: 0.40
+    scale: "1-5"
+  - metric: "Formatting Quality"
+    weight: 0.15
+    scale: "1-5"

@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openir-prompts"
+version = "0.1.0"
+description = "Ontology-grounded, TRIPOD-LLM compliant, model-agnostic clinical prompt library for Interventional Radiology."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Dr. Iranna M Hittalamani", email = "irannasachin@live.in" }
+]
+keywords = [
+    "interventional-radiology",
+    "clinical-nlp",
+    "medical-ontology",
+    "snomed-ct",
+    "radlex",
+    "tripod-llm",
+    "medgemma",
+    "fhir",
+    "medasr",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "pydantic>=2.7.0",
+    "PyYAML>=6.0.1",
+    "Jinja2>=3.1.4",
+    "rdflib>=7.0.0",
+    "typer>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "ruff>=0.5.0",
+    "jsonschema>=4.22.0",
+]
+
+[project.scripts]
+openir = "openir_prompts.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/irannamh9/open-IR-prompts"
+Repository = "https://github.com/irannamh9/open-IR-prompts"
+Issues = "https://github.com/irannamh9/open-IR-prompts/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openir_prompts"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"prompts" = "openir_prompts/data/prompts"
+"ontology" = "openir_prompts/data/ontology"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

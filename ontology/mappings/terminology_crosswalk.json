@@ -1,0 +1,78 @@
+{
+  "version": "0.1.0",
+  "description": "Crosswalk mapping OpenIR ontology concepts to SNOMED CT, RadLex, ICD-10, ICD-11, and OMOP standard concepts.",
+  "concepts": [
+    {
+      "ir_uri": "ir:LowerLimbVaricoseVeins",
+      "label": "Varicose veins of lower extremities",
+      "snomed_ct": "128060009",
+      "icd10": "I83.9",
+      "icd11": "BD74.10",
+      "radlex": null
+    },
+    {
+      "ir_uri": "ir:LowerLimbDVT",
+      "label": "Deep venous thrombosis of lower extremity",
+      "snomed_ct": "404223003",
+      "icd10": "I80.2",
+      "icd11": "BD71.4",
+      "radlex": null
+    },
+    {
+      "ir_uri": "ir:BuddChiariSyndrome",
+      "label": "Budd-Chiari syndrome",
+      "snomed_ct": "38739001",
+      "icd10": "I82.0",
+      "icd11": "DB98.3",
+      "radlex": null
+    },
+    {
+      "ir_uri": "ir:InferiorVenaCava",
+      "label": "Inferior vena cava",
+      "snomed_ct": "64131007",
+      "icd10": null,
+      "icd11": null,
+      "radlex": "RID1178"
+    },
+    {
+      "ir_uri": "ir:PortalVein",
+      "label": "Main portal vein",
+      "snomed_ct": "32764006",
+      "icd10": null,
+      "icd11": null,
+      "radlex": "RID1196"
+    },
+    {
+      "ir_uri": "ir:UterineLeiomyoma",
+      "label": "Uterine leiomyoma",
+      "snomed_ct": "95315005",
+      "icd10": "D25.9",
+      "icd11": "2E86.0",
+      "radlex": null
+    },
+    {
+      "ir_uri": "ir:ScrotalVaricocele",
+      "label": "Scrotal varicocele",
+      "snomed_ct": "51070004",
+      "icd10": "I86.1",
+      "icd11": "BD74.2",
+      "radlex": null
+    },
+    {
+      "ir_uri": "ir:BenignThyroidNodule",
+      "label": "Benign thyroid nodule",
+      "snomed_ct": "237495005",
+      "icd10": "E04.1",
+      "icd11": "5A01.1",
+      "radlex": "RID7578"
+    },
+    {
+      "ir_uri": "ir:ChronicKidneyDiseaseStage4",
+      "label": "Chronic kidney disease stage 4",
+      "snomed_ct": "431857002",
+      "icd10": "N18.4",
+      "icd11": "GB61.4",
+      "radlex": null
+    }
+  ]
+}

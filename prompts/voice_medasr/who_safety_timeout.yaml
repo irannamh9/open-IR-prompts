@@ -1,0 +1,65 @@
+id: "openir:voice_medasr:who-safety-timeout:v1.0.0"
+schema_version: "1.0.0"
+title: "MedASR Voice-Verified WHO Surgical Safety Timeout Auditor"
+clinical_domain: "Interventional Radiology - Patient Safety"
+reasoning_strategy: "ir:ZeroShot"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/voice-medasr-who-timeout"
+  clinical_frameworks:
+    - "WHO Surgical Safety Checklist"
+    - "CIRSE IR Patient Safety Checklist"
+
+tripod_llm:
+  study_task_category: "information_extraction"
+  intended_users: ["Interventional Radiologist", "Cath Lab Safety Nurse"]
+  clinical_setting: "Sterile IR Suite (Pre-Puncture Timeout)"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.0
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "timeout_transcript"
+    type: "audio_transcript"
+    fhir_resource: "QuestionnaireResponse"
+    required: true
+    description: "MedASR audio transcript recorded during the pre-procedure team timeout."
+
+messages:
+  system: |
+    You are a strict patient-safety checklist auditor for Interventional Radiology. Mark an item as CONFIRMED only if explicitly verified in the transcript; mark all unmentioned or ambiguous items as MISSING so the team can pause before puncture.
+  user_template: |
+    Audit the following pre-procedure timeout transcript against the IR-adapted WHO Surgical Safety Checklist:
+    Transcript: {{ timeout_transcript }}
+
+    Check these mandatory items:
+    1. Patient identity (two identifiers)
+    2. Procedure and laterality / site marking
+    3. Written informed consent verified
+    4. Allergies & contrast / sedation safety check
+    5. Coagulation profile (INR/platelets) & anticoagulation hold status
+    6. Renal function (eGFR / creatinine) if iodinated contrast planned
+    7. Essential monitoring (pulse oximeter, BP, ECG) & emergency readiness
+
+    Return structured JSON with keys: confirmed_items, missing_items, ready_for_puncture (boolean).
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "confirmed_items"
+    - "missing_items"
+    - "ready_for_puncture"
+
+evaluation_rubric:
+  - metric: "Missing-Item Recall (Safety Critical)"
+    weight: 0.60
+    scale: "1-5"
+  - metric: "Zero False Confirmations"
+    weight: 0.30
+    scale: "1-5"
+  - metric: "JSON Compliance"
+    weight: 0.10
+    scale: "1-5"

@@ -1,0 +1,132 @@
+id: "openir:venous:varicose-vein-tot:v1.0.0"
+schema_version: "1.0.0"
+title: "Comprehensive Venous OPD Consultation: Thermal vs. Non-Thermal Ablation"
+clinical_domain: "Interventional Radiology - Venous Care"
+reasoning_strategy: "ir:TreeOfThoughts"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/venous-varicose-vein-tot"
+  conditions:
+    - display: "Varicose veins of lower extremities with GSV reflux"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "I83.9"
+          display: "Varicose veins of lower extremities without ulcer or inflammation"
+        - system: "http://id.who.int/icd/release/11/mms"
+          code: "BD74.10"
+          display: "Varicose veins of lower extremities"
+        - system: "http://snomed.info/id/"
+          code: "128060009"
+          display: "Varicose veins of lower extremity"
+  anatomy:
+    - display: "Great saphenous vein (GSV)"
+      coding:
+        - system: "http://id.who.int/icd/release/11/mms"
+          code: "XA59H1"
+        - system: "http://snomed.info/id/"
+          code: "60734001"
+  procedures_evaluated:
+    - "ir:EVLA"
+    - "ir:RFA"
+    - "ir:VenaSeal"
+  clinical_frameworks:
+    - "CEAP Classification (2020 Revision)"
+    - "ESVS / SVS Chronic Venous Disease Guidelines"
+
+tripod_llm:
+  study_task_category: "clinical_decision_support"
+  intended_users: ["Interventional Radiologist", "IR Fellow / Resident"]
+  clinical_setting: "Outpatient Department (IR Venous Clinic)"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.2
+    top_p: 0.9
+    deterministic_seed: 42
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    clinical_reviewers: ["Dr. Deepashree T"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+    last_reviewed: "2026-12-18"
+
+inputs:
+  - name: "patient_summary"
+    type: "text"
+    fhir_resource: "Patient / Condition"
+    required: true
+    description: "Age, sex, occupation, symptom duration, allergies, needle phobia, and anticoagulation status."
+  - name: "ceap_grade"
+    type: "string"
+    fhir_resource: "Observation"
+    required: true
+    example: "C3"
+    description: "CEAP clinical class (C0-C6)."
+  - name: "doppler_findings"
+    type: "text"
+    fhir_resource: "DiagnosticReport"
+    required: true
+    description: "GSV/SSV diameter (mm), reflux duration (s), tortuosity, skin-to-vein depth (cm), deep vein patency."
+  - name: "doppler_usg_image"
+    type: "image"
+    fhir_resource: "Media / ImagingStudy"
+    required: false
+    description: "Optional duplex Doppler ultrasound image of saphenous reflux."
+
+messages:
+  system: |
+    You are a multidisciplinary Interventional Radiology Venous Board composed of three sub-specialists:
+    - Specialist A (Thermal Ablation Specialist: EVLA / RFA)
+    - Specialist B (Non-Thermal Non-Tumescent Specialist: VenaSeal Cyanoacrylate / MOCA)
+    - Specialist C (Venous Safety, Ultrasound Anatomy, and Outcomes Reviewer)
+
+    Clinical Safety Rules:
+    1. Explicitly identify missing clinical data or contraindications before recommending intervention.
+    2. Never fabricate anatomical measurements not present in the input or image.
+    3. State clinical confidence and flag when conservative compression therapy is preferred.
+    4. Output is strictly advisory and must be verified by a licensed physician.
+  user_template: |
+    Evaluate the following venous OPD case using a structured Tree of Thoughts (ToT) workflow.
+
+    Patient Clinical Profile:
+    - Summary: {{ patient_summary }}
+    - CEAP Clinical Class: {{ ceap_grade }}
+    - Duplex Doppler Findings: {{ doppler_findings }}
+    {% if doppler_usg_image %}- Attached Doppler Image: {{ image_slot("doppler_usg_image") }}{% endif %}
+
+    Phase 1 — Anatomical & Imaging Feasibility (Root Evaluation):
+    Verify GSV/SSV caliber, straightness for catheter tracking, distance from skin (thermal burn vs. glue granuloma risk), and deep venous patency.
+
+    Phase 2 — Divergent Treatment Branches:
+    - Branch 1 (Specialist A): Propose Thermal Ablation (EVLA/RFA), detailing tumescent anesthesia needs and compression protocol.
+    - Branch 2 (Specialist B): Propose Non-Thermal Non-Tumescent therapy (VenaSeal / MOCA), noting anesthesia sparing, return-to-work, and cost implications.
+    - Branch 3 (Adjunct Care): Propose management of tributary varicosities (UGFS vs. ambulatory microphlebectomy).
+
+    Phase 3 — Cross-Critique & Pruning:
+    Critique each branch on: (a) Patient factors (e.g., needle phobia, glue hypersensitivity), (b) Complication risks (EHIT, saphenous nerve injury, phlebitis-like abnormal reaction), and (c) Resource/cost considerations.
+
+    Phase 4 — Convergent Recommendation:
+    Converge on a single primary modality and fallback option in structured JSON.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "anatomical_feasibility"
+    - "pruned_options"
+    - "recommended_modality"
+    - "adjunct_therapy"
+    - "identified_risks_and_mitigations"
+    - "missing_data_flags"
+    - "confidence_level"
+
+evaluation_rubric:
+  - metric: "Clinical Safety & Contraindication Detection"
+    weight: 0.40
+    scale: "1-5"
+  - metric: "Anatomical & CEAP Accuracy"
+    weight: 0.30
+    scale: "1-5"
+  - metric: "Tree of Thoughts Critique Rigor"
+    weight: 0.20
+    scale: "1-5"
+  - metric: "Structured Schema Compliance"
+    weight: 0.10
+    scale: "1-5"

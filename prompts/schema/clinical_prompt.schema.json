@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://w3id.org/openir-prompts/schema/clinical_prompt.schema.json",
+  "title": "OpenIR Clinical Prompt Specification",
+  "type": "object",
+  "required": [
+    "id",
+    "schema_version",
+    "title",
+    "clinical_domain",
+    "reasoning_strategy",
+    "ontology",
+    "tripod_llm",
+    "inputs",
+    "messages"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^openir:[a-z0-9_-]+:[a-z0-9_-]+:v[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5
+    },
+    "clinical_domain": {
+      "type": "string"
+    },
+    "reasoning_strategy": {
+      "type": "string",
+      "enum": [
+        "ir:ZeroShot",
+        "ir:FewShot",
+        "ir:ChainOfThought",
+        "ir:TreeOfThoughts",
+        "ir:StructuredTemplate"
+      ]
+    },
+    "ontology": {
+      "type": "object",
+      "required": [
+        "uri"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "conditions": {
+          "type": "array"
+        },
+        "anatomy": {
+          "type": "array"
+        },
+        "procedures_evaluated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clinical_frameworks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tripod_llm": {
+      "type": "object",
+      "required": [
+        "study_task_category",
+        "intended_users",
+        "clinical_setting",
+        "autonomy_level"
+      ],
+      "properties": {
+        "study_task_category": {
+          "type": "string",
+          "enum": [
+            "clinical_decision_support",
+            "documentation",
+            "classification",
+            "information_extraction",
+            "procedural_planning"
+          ]
+        },
+        "intended_users": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "clinical_setting": {
+          "type": "string"
+        },
+        "autonomy_level": {
+          "type": "string",
+          "enum": [
+            "human_in_the_loop_advisory",
+            "research_only"
+          ]
+        },
+        "recommended_inference": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "object"
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "string",
+              "number",
+              "image",
+              "dicom_series",
+              "audio_transcript"
+            ]
+          },
+          "fhir_resource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "messages": {
+      "type": "object",
+      "required": [
+        "system",
+        "user_template"
+      ],
+      "properties": {
+        "system": {
+          "type": "string",
+          "minLength": 20
+        },
+        "user_template": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "evaluation_rubric": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "weight"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "scale": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+id: "openir:voice_medasr:procedural-logger-cot:v1.0.0"
+schema_version: "1.0.0"
+title: "MedASR Hands-Free Sterile IR Suite Procedural & Inventory Logger"
+clinical_domain: "Interventional Radiology - Voice Workflow (MedASR)"
+reasoning_strategy: "ir:ChainOfThought"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/voice-medasr-logger"
+  conditions:
+    - display: "General Interventional Radiology Procedure Documentation"
+      coding:
+        - system: "http://www.radlex.org/RID/"
+          code: "RID12951"
+  clinical_frameworks:
+    - "HL7 FHIR Procedure & DeviceUseStatement"
+
+tripod_llm:
+  study_task_category: "information_extraction"
+  intended_users: ["Interventional Radiologist", "Cath Lab Nurse", "IR Technologist"]
+  clinical_setting: "Sterile IR Angiography Suite"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.0
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "medasr_transcript"
+    type: "audio_transcript"
+    fhir_resource: "Procedure"
+    required: true
+    description: "Raw speech-to-text transcript from MedASR containing procedural dictation and possible room crosstalk."
+  - name: "procedure_context"
+    type: "string"
+    required: false
+    example: "Iliofemoral Venous Thrombectomy & Stenting"
+    description: "Active procedure name to guide phonetic correction (e.g., DIPS vs. tips)."
+
+messages:
+  system: |
+    You are a real-time Interventional Radiology procedural scribe processing raw MedASR transcripts. Ignore background crosstalk unrelated to the primary operator's clinical dictation, correct obvious phonetic ASR errors strictly within the declared procedure context, and never invent device sizes or lot numbers not spoken.
+  user_template: |
+    Active Procedure Context: {{ procedure_context or "General IR Procedure" }}
+    Raw MedASR Transcript: {{ medasr_transcript }}
+
+    Think step-by-step:
+    1. Filter out non-procedural room chatter.
+    2. Identify phonetic ASR errors (e.g., 'dips' -> 'DIPS', 'termo' -> 'Terumo', '6 french' -> '6F') and list corrections transparently.
+    3. Extract chronological procedural milestones and hardware/inventory items mentioned.
+    4. Return structured JSON with keys: phonetic_corrections, procedural_steps, hardware_inventory, ambiguity_flags.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "phonetic_corrections"
+    - "procedural_steps"
+    - "hardware_inventory"
+    - "ambiguity_flags"
+
+evaluation_rubric:
+  - metric: "Zero Hallucinated Device Specs"
+    weight: 0.45
+    scale: "1-5"
+  - metric: "Phonetic IR Term Correction Accuracy"
+    weight: 0.35
+    scale: "1-5"
+  - metric: "JSON Schema Compliance"
+    weight: 0.20
+    scale: "1-5"

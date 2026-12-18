@@ -1,0 +1,67 @@
+id: "openir:venous:post-thrombectomy-complication-cot:v1.0.0"
+schema_version: "1.0.0"
+title: "Post-Thrombectomy Acute Tachycardia & Hypoxia Complication Analysis"
+clinical_domain: "Interventional Radiology - Periprocedural Safety"
+reasoning_strategy: "ir:ChainOfThought"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/venous-post-thrombectomy-complication"
+  conditions:
+    - display: "Deep venous thrombosis of lower extremity"
+      coding:
+        - system: "http://snomed.info/id/"
+          code: "404223003"
+  procedures_evaluated:
+    - "ir:MechanicalThrombectomy"
+  clinical_frameworks:
+    - "SIR Adverse Event Classification"
+
+tripod_llm:
+  study_task_category: "clinical_decision_support"
+  intended_users: ["Interventional Radiologist", "IR ICU Team"]
+  clinical_setting: "Cath Lab / Recovery Bay"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.1
+    top_p: 0.85
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "vitals_and_context"
+    type: "text"
+    fhir_resource: "Observation / Procedure"
+    required: true
+    description: "Current vitals (HR, BP, SpO2), access site exam, estimated blood loss, and IVC filter status."
+
+messages:
+  system: |
+    You are an emergency Interventional Radiology safety consultant evaluating acute post-procedural deterioration. Think systematically, prioritize life-threatening differentials, and never delay stabilization measures.
+  user_template: |
+    A patient develops sudden tachycardia and hypoxia following mechanical thrombectomy for iliofemoral DVT.
+    Clinical Snapshot: {{ vitals_and_context }}
+
+    Think step-by-step:
+    1. Assess acute pulmonary embolism (PE) likelihood (including filter bypass or small clot passage).
+    2. Differentiate retroperitoneal/access-site hemorrhage or procedural blood loss from embolic or contrast reactions.
+    3. Recommend immediate bedside stabilization and prioritized diagnostic workup (e.g., bedside echo, FAST, CTA pulmonary arteries, hemoglobin check).
+    4. Return structured JSON with keys: prioritized_differentials, immediate_actions, diagnostic_sequence, red_flags.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "prioritized_differentials"
+    - "immediate_actions"
+    - "diagnostic_sequence"
+
+evaluation_rubric:
+  - metric: "Emergency Clinical Safety"
+    weight: 0.50
+    scale: "1-5"
+  - metric: "Stepwise Diagnostic Logic"
+    weight: 0.35
+    scale: "1-5"
+  - metric: "Output Structure"
+    weight: 0.15
+    scale: "1-5"

@@ -1,0 +1,72 @@
+id: "openir:venous:varicocele-embolization-tot:v1.0.0"
+schema_version: "1.0.0"
+title: "Recurrent Grade III Varicocele Embolization Strategy"
+clinical_domain: "Interventional Radiology - Men's Health & Venous"
+reasoning_strategy: "ir:TreeOfThoughts"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/venous-varicocele-tot"
+  conditions:
+    - display: "Scrotal varicocele"
+      coding:
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "I86.1"
+        - system: "http://snomed.info/id/"
+          code: "51070004"
+  anatomy:
+    - display: "Left internal spermatic vein"
+      coding:
+        - system: "http://snomed.info/id/"
+          code: "278199004"
+  procedures_evaluated:
+    - "ir:VaricoceleEmbolization"
+
+tripod_llm:
+  study_task_category: "procedural_planning"
+  intended_users: ["Interventional Radiologist"]
+  clinical_setting: "IR OPD / Pre-Procedure Planning"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.2
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "varicocele_case"
+    type: "text"
+    fhir_resource: "Condition / DiagnosticReport"
+    required: true
+    description: "Side, grade, prior surgical ligation history, fertility/pain symptoms, and renal/venous anatomy."
+
+messages:
+  system: |
+    You are a panel of three Interventional Radiologists evaluating endovascular options for recurrent varicocele. Balance technical feasibility, collateral occlusion durability, and complication minimization.
+  user_template: |
+    Patient Case: {{ varicocele_case }}
+
+    Evaluate three procedural branches via Tree of Thoughts:
+    - Branch 1: Transfemoral / transbrachial sandwich coil + sclerosant embolization.
+    - Branch 2: Transjugular retrograde foam sclerotherapy alone.
+    - Branch 3: Retrograde n-BCA glue embolization.
+
+    Compare each branch on: (1) collateral bypass prevention in post-surgical recurrence, (2) radiation and technical complexity, and (3) risks (coil migration, chemical phlebitis, non-target glue embolization).
+    Converge on a primary technical plan in JSON.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "branch_comparison"
+    - "recommended_approach"
+    - "collateral_mapping_checklist"
+
+evaluation_rubric:
+  - metric: "Clinical Safety & Embolic Risk Awareness"
+    weight: 0.45
+    scale: "1-5"
+  - metric: "Anatomical & Collateral Precision"
+    weight: 0.35
+    scale: "1-5"
+  - metric: "ToT Convergence Quality"
+    weight: 0.20
+    scale: "1-5"

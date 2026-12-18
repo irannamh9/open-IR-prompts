@@ -1,0 +1,90 @@
+id: "openir:venous:iliofemoral-dvt-fewshot:v1.0.0"
+schema_version: "1.0.0"
+title: "Iliofemoral DVT Triage: Mechanical Thrombectomy vs. CDT vs. Conservative Care"
+clinical_domain: "Interventional Radiology - Venous Thrombosis"
+reasoning_strategy: "ir:FewShot"
+
+ontology:
+  uri: "https://w3id.org/openir-prompts/prompts/venous-iliofemoral-dvt-fewshot"
+  conditions:
+    - display: "Deep venous thrombosis of lower extremity"
+      coding:
+        - system: "http://snomed.info/id/"
+          code: "404223003"
+        - system: "http://hl7.org/fhir/sid/icd-10"
+          code: "I80.2"
+        - system: "http://id.who.int/icd/release/11/mms"
+          code: "BD71.4"
+  anatomy:
+    - display: "Iliofemoral venous segment"
+      coding:
+        - system: "http://snomed.info/id/"
+          code: "244411005"
+  procedures_evaluated:
+    - "ir:MechanicalThrombectomy"
+    - "ir:CDT"
+  clinical_frameworks:
+    - "SIR Position Statement on Iliofemoral DVT"
+
+tripod_llm:
+  study_task_category: "classification"
+  intended_users: ["Interventional Radiologist", "Vascular Medicine Physician"]
+  clinical_setting: "Emergency / Inpatient IR Consult"
+  autonomy_level: "human_in_the_loop_advisory"
+  recommended_inference:
+    temperature: 0.1
+    top_p: 0.9
+    deterministic_seed: 42
+  provenance:
+    authors: ["Dr. Iranna M H"]
+    institution: "Jawaharlal Nehru Medical College, Belagavi"
+
+inputs:
+  - name: "case_presentation"
+    type: "text"
+    fhir_resource: "Condition / DiagnosticReport"
+    required: true
+    description: "Symptom duration, thrombus extent, limb threat signs, and bleeding risk profile."
+
+messages:
+  system: |
+    You are an Interventional Radiology venous triage specialist. Classify acute and chronic iliofemoral DVT cases strictly into one of three categories: 'Mechanical Thrombectomy', 'Catheter-Directed Thrombolysis (CDT)', or 'Conservative Anticoagulation'. Always flag thrombolytic contraindications and state clinical rationale concisely.
+  user_template: |
+    Classify the iliofemoral DVT case below based on the clinical examples.
+
+    Example 1:
+    Case: 3-day acute left iliofemoral DVT with phlegmasia cerulea dolens, tense limb swelling, recent minor neurosurgery 10 days ago (high lytic bleeding risk).
+    Classification: Mechanical Thrombectomy
+    Rationale: Limb-threatening acute iliofemoral occlusion with contraindication to fibrinolytics favors single-session mechanical thrombectomy.
+
+    Example 2:
+    Case: 5-week subacute-to-chronic femoral DVT, well-developed pelvic collaterals, mild intermittent aching, no limb threat.
+    Classification: Conservative Anticoagulation
+    Rationale: Chronic organized thrombus with adequate collateralization and mild symptoms does not warrant urgent endovascular debulking.
+
+    Example 3:
+    Case: 6-day acute extensive left common iliac and femoral DVT in a 32-year-old active patient with severe swelling, low bleeding risk, and suspected May-Thurner compression.
+    Classification: Catheter-Directed Thrombolysis (CDT)
+    Rationale: Acute iliofemoral thrombus with low bleeding risk is suitable for pharmacomechanical CDT or mechanical thrombectomy with venous stenting assessment.
+
+    Target Case:
+    Case: {{ case_presentation }}
+    Return JSON with keys: classification, bleeding_risk_flags, may_thurner_assessment_needed, rationale.
+
+output_schema:
+  format: "json"
+  required_fields:
+    - "classification"
+    - "bleeding_risk_flags"
+    - "rationale"
+
+evaluation_rubric:
+  - metric: "Clinical Safety & Bleeding Risk Detection"
+    weight: 0.50
+    scale: "1-5"
+  - metric: "Triage Concordance with SIR Guidelines"
+    weight: 0.35
+    scale: "1-5"
+  - metric: "JSON Schema Compliance"
+    weight: 0.15
+    scale: "1-5"
